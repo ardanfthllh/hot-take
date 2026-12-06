@@ -22,6 +22,12 @@ function buildEntry(): string {
   return `${CLAIM}; ${PIVOT}.`;
 }
 
+function normalizeEntry(text: string): string {
+  // One deliberate sentence: trim stray whitespace, keep the semicolon
+  // pivot so the claim and the punchline stay in a single breath.
+  return text.trim().replace(/\s+/g, " ");
+}
+
 function checkGate(text: string): void {
   if (text.length < 1 || text.length > 199) {
     throw new Error(`entry is ${text.length} characters, gate needs 1-199`);
@@ -32,10 +38,13 @@ function checkGate(text: string): void {
   if (text.includes("\n")) {
     throw new Error("entry must be a single line");
   }
+  if (!text.endsWith(".")) {
+    throw new Error("entry must end with a full stop");
+  }
 }
 
 function main(): void {
-  const entry = buildEntry();
+  const entry = normalizeEntry(buildEntry());
   checkGate(entry);
   // NOTE: never rmSync the output dir — the grader mounts /output,
   // and removing a mount point fails with EBUSY. mkdir + overwrite only.
