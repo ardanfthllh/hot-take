@@ -28,6 +28,15 @@ function normalizeEntry(text: string): string {
   return text.trim().replace(/\s+/g, " ");
 }
 
+function countSentences(text: string): number {
+  // A sentence ends at a terminal mark (., !, ?) followed by whitespace
+  // or the end of the string. The trailing full stop counts once; any
+  // earlier ". " means a second sentence has snuck in.
+  const trimmed = text.trim();
+  const terminators = trimmed.match(/[.!?](?=\s|$)/g);
+  return terminators === null ? 0 : terminators.length;
+}
+
 function checkGate(text: string): void {
   if (text.length < 1 || text.length > 199) {
     throw new Error(`entry is ${text.length} characters, gate needs 1-199`);
@@ -40,6 +49,11 @@ function checkGate(text: string): void {
   }
   if (!text.endsWith(".")) {
     throw new Error("entry must end with a full stop");
+  }
+  if (countSentences(text) !== 1) {
+    throw new Error(
+      `entry must be exactly one sentence, found ${countSentences(text)}`,
+    );
   }
 }
 
